@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DevzMate — La communauté dev</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0d0e14;
+      --bg2: #13141d;
+      --bg3: #1a1b27;
+      --accent: #7c6dfa;
+      --accent2: #5ee7df;
+      --accent3: #f7c5ff;
+      --text: #e8e6ff;
+      --muted: #7b7a9e;
+      --border: rgba(124, 109, 250, 0.18);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* GLOW ORBS */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb1 { width: 500px; height: 500px; background: rgba(124,109,250,0.12); top: -150px; left: -100px; }
+    .orb2 { width: 400px; height: 400px; background: rgba(94,231,223,0.08); bottom: 10%; right: -80px; }
+    .orb3 { width: 300px; height: 300px; background: rgba(247,197,255,0.07); top: 40%; left: 40%; }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.2rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(13,14,20,0.7);
+      backdrop-filter: blur(12px);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -1px;
+    }
+
+    .logo-text {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .logo-text span { color: var(--accent); }
+
+    .nav-btn {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--accent);
+      color: #fff;
+      padding: 0.5rem 1.2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .nav-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 1.5rem 4rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(124,109,250,0.12);
+      border: 1px solid rgba(124,109,250,0.3);
+      border-radius: 99px;
+      padding: 0.35rem 1rem;
+      font-size: 0.78rem;
+      font-family: 'Space Mono', monospace;
+      color: var(--accent2);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.6s ease both;
+    }
+    .badge-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent2);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    h1 {
+      font-size: clamp(2.8rem, 7vw, 6rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    h1 .line2 {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 2.8rem;
+      font-weight: 400;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .cta-group {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    .btn-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent);
+      color: #fff;
+      padding: 0.9rem 2.2rem;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-main::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+    }
+    .btn-main:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(124,109,250,0.35); }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      padding: 0.9rem 1.5rem;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      transition: all 0.25s;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: rgba(124,109,250,0.4); }
+
+    /* STATS */
+    .stats {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp 0.6s 0.45s ease both;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stat-num span { color: var(--accent); }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    .stat-sep {
+      width: 1px;
+      background: var(--border);
+      align-self: stretch;
+    }
+
+    /* TERMINAL PREVIEW */
+    .terminal-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 700px;
+      margin: 3rem auto 0;
+      animation: fadeUp 0.7s 0.5s ease both;
+    }
+    .terminal {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .term-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .term-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .d-red { background: #ff5f57; }
+    .d-yellow { background: #febc2e; }
+    .d-green { background: #28c840; }
+    .term-title {
+      margin-left: auto;
+      margin-right: auto;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .term-body {
+      padding: 1.2rem 1.5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 2;
+    }
+    .t-muted { color: var(--muted); }
+    .t-accent { color: var(--accent); }
+    .t-green { color: #28c840; }
+    .t-accent2 { color: var(--accent2); }
+    .t-pink { color: var(--accent3); }
+    .cursor { display: inline-block; width: 8px; height: 1em; background: var(--accent); vertical-align: middle; animation: blink 1s step-end infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* FEATURES */
+    .section {
+      position: relative;
+      z-index: 1;
+      padding: 6rem 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent2);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 480px;
+      line-height: 1.7;
+      margin-bottom: 3.5rem;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.8rem;
+      transition: border-color 0.25s, transform 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .card:hover { border-color: rgba(124,109,250,0.4); transform: translateY(-3px); }
+    .card:hover::before { opacity: 1; }
+
+    .card-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.01em;
+    }
+    .card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* DIVIDER */
+    .divider {
+      position: relative;
+      z-index: 1;
+      height: 1px;
+      background: var(--border);
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* BIG CTA */
+    .cta-section {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 7rem 1.5rem;
+    }
+    .cta-box {
+      max-width: 640px;
+      margin: 0 auto;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 4rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(124,109,250,0.12), transparent 60%);
+    }
+    .cta-box h2 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+    .cta-box p {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+    .cta-box .btn-main {
+      position: relative;
+      font-size: 1.05rem;
+      padding: 1rem 2.5rem;
+    }
+
+    /* FOOTER */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* DISCORD SVG ICON */
+    .dc-icon { vertical-align: middle; }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      nav { padding: 1rem 1.2rem; }
+      .hero { padding: 7rem 1.2rem 3rem; }
+      .stats { gap: 1.5rem; }
+      .stat-sep { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a class="logo" href="#">
+      <div class="logo-icon">DM</div>
+      <span class="logo-text">Devz<span>Mate</span></span>
+    </a>
+    <a class="nav-btn" href="https://discord.gg/QkH9d4YJ" target="_blank" rel="noopener">
+      <svg class="dc-icon" width="18" height="14" viewBox="0 0 71 55" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M60.1 4.7A58.4 58.4 0 0 0 45.6.7a.2.2 0 0 0-.2.1c-.6 1.1-1.3 2.5-1.8 3.6a54 54 0 0 0-16.2 0A37 37 0 0 0 25.6.8a.2.2 0 0 0-.2-.1A58.2 58.2 0 0 0 11 4.7a.2.2 0 0 0-.1.1C1.6 18.8-1 32.5.3 46a.2.2 0 0 0 .1.2A58.7 58.7 0 0 0 18 55a.2.2 0 0 0 .2-.1 42 42 0 0 0 3.6-5.9.2.2 0 0 0-.1-.3 38.7 38.7 0 0 1-5.5-2.6.2.2 0 0 1 0-.4l1.1-.8a.2.2 0 0 1 .2 0c11.5 5.2 24 5.2 35.3 0a.2.2 0 0 1 .2 0l1.1.8a.2.2 0 0 1 0 .4 36 36 0 0 1-5.5 2.6.2.2 0 0 0-.1.3A47 47 0 0 0 52.8 55a.2.2 0 0 0 .2.1A58.6 58.6 0 0 0 70.6 46.2a.2.2 0 0 0 .1-.2C73.1 30.5 68.7 17 60.2 4.8a.2.2 0 0 0-.1-.1ZM23.7 37.6c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.6 0 6.5 3.3 6.4 7.2 0 4-2.8 7.2-6.4 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.6 0 6.5 3.3 6.4 7.2 0 4-2.8 7.2-6.4 7.2Z" fill="currentColor"/></svg>
+      Rejoindre
+    </a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="badge">
+      <div class="badge-dot"></div>
+      Serveur actif — rejoins dès maintenant
+    </div>
+
+    <h1>
+      Code. Partage.<br/>
+      <span class="line2">Évolue ensemble.</span>
+    </h1>
+
+    <p class="hero-sub">
+      DevzMate, c'est la communauté dev où on t'apprend a dox, ddos et encore plus selon tes besoins et nos connaissance.
+    </p>
+
+    <div class="cta-group">
+      <a class="btn-main" href="https://discord.gg/QkH9d4YJ" target="_blank" rel="noopener">
+        <svg width="20" height="16" viewBox="0 0 71 55" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M60.1 4.7A58.4 58.4 0 0 0 45.6.7a.2.2 0 0 0-.2.1c-.6 1.1-1.3 2.5-1.8 3.6a54 54 0 0 0-16.2 0A37 37 0 0 0 25.6.8a.2.2 0 0 0-.2-.1A58.2 58.2 0 0 0 11 4.7a.2.2 0 0 0-.1.1C1.6 18.8-1 32.5.3 46a.2.2 0 0 0 .1.2A58.7 58.7 0 0 0 18 55a.2.2 0 0 0 .2-.1 42 42 0 0 0 3.6-5.9.2.2 0 0 0-.1-.3 38.7 38.7 0 0 1-5.5-2.6.2.2 0 0 1 0-.4l1.1-.8a.2.2 0 0 1 .2 0c11.5 5.2 24 5.2 35.3 0a.2.2 0 0 1 .2 0l1.1.8a.2.2 0 0 1 0 .4 36 36 0 0 1-5.5 2.6.2.2 0 0 0-.1.3A47 47 0 0 0 52.8 55a.2.2 0 0 0 .2.1A58.6 58.6 0 0 0 70.6 46.2a.2.2 0 0 0 .1-.2C73.1 30.5 68.7 17 60.2 4.8a.2.2 0 0 0-.1-.1ZM23.7 37.6c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.6 0 6.5 3.3 6.4 7.2 0 4-2.8 7.2-6.4 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.6 0 6.5 3.3 6.4 7.2 0 4-2.8 7.2-6.4 7.2Z" fill="currentColor"/></svg>
+        Rejoindre DevzMate
+      </a>
+      <a class="btn-ghost" href="#features">Voir ce qu'on fait →</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">100<span>%</span></div>
+        <div class="stat-label">Gratuit</div>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat">
+        <div class="stat-num">24<span>/7</span></div>
+        <div class="stat-label">Actif</div>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Bonne vibe</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TERMINAL -->
+  <div class="terminal-wrap" style="padding: 0 1.5rem;">
+    <div class="terminal">
+      <div class="term-bar">
+        <div class="term-dot d-red"></div>
+        <div class="term-dot d-yellow"></div>
+        <div class="term-dot d-green"></div>
+        <span class="term-title">devzmate — discord</span>
+      </div>
+      <div class="term-body">
+        <div><span class="t-muted">#général</span></div>
+        <div><span class="t-accent">alex_dev</span> <span class="t-muted">→</span> T'attend quoi pour</div>
+        <div><span class="t-green">nxo_codes</span> <span class="t-muted">→</span> rejoindre?</div>
+        <div><span class="t-pink">ryxnn</span> <span class="t-muted">→</span> J'avoue</div>
+        <div><span class="t-accent2">zk_dev</span> <span class="t-muted">→</span> we j'avoue rej le serv frro</div>
+        <div><span class="t-accent">alex_dev</span> <span class="t-muted">→</span> en plus on dox et ddos, et on t'apprend!</div>
+        <div>&nbsp;</div>
+        <div><span class="t-muted">toi</span> → <span class="cursor"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="section-label">// ce qu'on propose</div>
+    <h2 class="section-title">Plus qu'un serveur,<br/>une vraie team.</h2>
+    <p class="section-sub">
+      Des channels organisés, une communauté soudée et plein de trucs utiles pour progresser.
+    </p>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon" style="background: rgba(124,109,250,0.12);">💬</div>
+        <h3>Entraide & debug</h3>
+        <p>Bloqué sur un bug ? Post ton code, la commu te répond. Pas de jugement, que de l'aide.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(94,231,223,0.1);">🚀</div>
+        <h3>Showcase de projets</h3>
+        <p>Partage tes doxs (nous dox pas par contre).</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(247,197,255,0.1);">📚</div>
+        <h3>Ressources & veille</h3>
+        <p>Tutos, articles, tools, news tech — tout ce qui est utile tombe dans #annonces.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(40,200,64,0.1);">🤝</div>
+        <h3>Collab & freelance</h3>
+        <p>Cherche un partenaire pour un projet perso ou des oppos freelance dans la commu.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(254,188,46,0.1);">🎮</div>
+        <h3>Off-topic & détente</h3>
+        <p>Pas que du script, aussi des vocs, site, ia et encore plus!</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(255,95,87,0.1);">⚡</div>
+        <h3>Events & challenges</h3>
+        <p>Best dox challenge, site que tu fais pour nous challenge, sessions vocales — toujours quelque chose à faire.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- BIG CTA -->
+  <section class="cta-section">
+    <div class="cta-box">
+      <h2>T'attends quoi<br/>pour nous rejoindre ?</h2>
+      <p>Un seul clic et tu fais partie de DevzMate. C'est gratuit, c'est cool, c'est ouvert à tous les niveaux.</p>
+      <a class="btn-main" href="https://discord.gg/QkH9d4YJ" target="_blank" rel="noopener">
+        <svg width="22" height="17" viewBox="0 0 71 55" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M60.1 4.7A58.4 58.4 0 0 0 45.6.7a.2.2 0 0 0-.2.1c-.6 1.1-1.3 2.5-1.8 3.6a54 54 0 0 0-16.2 0A37 37 0 0 0 25.6.8a.2.2 0 0 0-.2-.1A58.2 58.2 0 0 0 11 4.7a.2.2 0 0 0-.1.1C1.6 18.8-1 32.5.3 46a.2.2 0 0 0 .1.2A58.7 58.7 0 0 0 18 55a.2.2 0 0 0 .2-.1 42 42 0 0 0 3.6-5.9.2.2 0 0 0-.1-.3 38.7 38.7 0 0 1-5.5-2.6.2.2 0 0 1 0-.4l1.1-.8a.2.2 0 0 1 .2 0c11.5 5.2 24 5.2 35.3 0a.2.2 0 0 1 .2 0l1.1.8a.2.2 0 0 1 0 .4 36 36 0 0 1-5.5 2.6.2.2 0 0 0-.1.3A47 47 0 0 0 52.8 55a.2.2 0 0 0 .2.1A58.6 58.6 0 0 0 70.6 46.2a.2.2 0 0 0 .1-.2C73.1 30.5 68.7 17 60.2 4.8a.2.2 0 0 0-.1-.1ZM23.7 37.6c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.6 0 6.5 3.3 6.4 7.2 0 4-2.8 7.2-6.4 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.6 0 6.5 3.3 6.4 7.2 0 4-2.8 7.2-6.4 7.2Z" fill="currentColor"/></svg>
+        Rejoindre le Discord
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span style="color: var(--accent)">DevzMate</span> · Fait avec 💜 par la comm' · <a href="https://discord.gg/QkH9d4YJ" target="_blank" rel="noopener" style="color: var(--muted); text-decoration: none;">discord.gg/QkH9d4YJ</a>
+  </footer>
+
+</body>
+</html>
